@@ -38,9 +38,10 @@
 
 <main id="main">
 
-  <!-- Hero: scroll-driven exploded view. hero.js sets --p (1 = assembled at the top, 0 = exploded after scrolling). -->
+  <!-- Hero: scroll-driven exploded view. hero.js sets --p (0 = exploded, 1 = assembled). -->
   <section class="xhero" id="top" aria-labelledby="hero-title">
     <div class="xhero-sticky">
+      <canvas class="xparticles" aria-hidden="true"></canvas>
       <div class="wrap xhero-grid">
         <div class="xhero-copy">
           <div class="eyebrow">For iPhone and iPad · Apple Watch optional</div>
@@ -343,6 +344,7 @@
 <div class="toast" role="status" aria-live="polite" id="toast"></div>
 
 <script src="hero.js" defer></script>
+<script src="particles.js" defer></script>
 <script>
   // PLACEHOLDER: paste the App Store URL here once Gym Crush is approved, e.g.
   // "https://apps.apple.com/app/gym-crush/id0000000000". While it's empty, every
