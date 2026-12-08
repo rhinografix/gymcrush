@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gym Crush: workout tracker for iPhone, iPad and Apple Watch</title>
-<meta name="description" content="Plan your training, track every set and watch your lifts climb. Gym Crush counts reps on Apple Watch, suggests your next weight, tracks PRs and syncs with Apple Health. No account, no ads, no tracking.">
+<meta name="description" content="Plan your training, track every set and watch your lifts climb. Gym Crush counts reps on Apple Watch, suggests your next weight, tracks PRs and syncs with Apple Health.">
 <meta name="theme-color" content="#0D708C">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -38,27 +38,43 @@
 
 <main id="main">
 
-  <!-- Hero -->
-  <section class="hero" id="top">
-    <div class="wrap">
-      <div>
-        <div class="eyebrow">For iPhone, iPad and Apple Watch</div>
-        <h1>Every rep counted.<br><span class="accent">Every PR earned.</span></h1>
-        <p class="lede">Gym Crush plans your training, counts your reps on Apple Watch and tells you exactly when to add weight. You just lift.</p>
-        <div class="cta-row">
-          <a class="store js-app-store" href="#download" aria-label="Download Gym Crush on the App Store (coming soon)">
-            <svg viewBox="0 0 26 30" aria-hidden="true"><path fill="currentColor" d="M13 2a1.6 1.6 0 0 1 1.6 1.6v14.3l4.6-4.6a1.6 1.6 0 1 1 2.3 2.3l-7.4 7.3a1.6 1.6 0 0 1-2.2 0l-7.4-7.3a1.6 1.6 0 1 1 2.3-2.3l4.6 4.6V3.6A1.6 1.6 0 0 1 13 2ZM3 26.4h20a1.6 1.6 0 1 1 0 3.2H3a1.6 1.6 0 1 1 0-3.2Z"/></svg>
-            <span><small>Download on the</small><strong>App Store</strong></span>
-          </a>
-          <a class="btn ghost" href="#watch">See how it works</a>
+  <!-- Hero: scroll-driven exploded view. hero.js sets --p (0 = exploded, 1 = assembled). -->
+  <section class="xhero" id="top" aria-labelledby="hero-title">
+    <div class="xhero-sticky">
+      <div class="wrap xhero-grid">
+        <div class="xhero-copy">
+          <div class="eyebrow">For iPhone and iPad · Apple Watch optional</div>
+          <h1 id="hero-title">Every rep counted.<br><span class="accent">Every PR earned.</span></h1>
+          <p class="lede">Gym Crush plans your training, tracks every set and tells you exactly when to add weight. You just lift.</p>
+          <div class="cta-row">
+            <a class="store js-app-store" href="#download" aria-label="Download Gym Crush on the App Store (coming soon)">
+              <svg viewBox="0 0 26 30" aria-hidden="true"><path fill="currentColor" d="M13 2a1.6 1.6 0 0 1 1.6 1.6v14.3l4.6-4.6a1.6 1.6 0 1 1 2.3 2.3l-7.4 7.3a1.6 1.6 0 0 1-2.2 0l-7.4-7.3a1.6 1.6 0 1 1 2.3-2.3l4.6 4.6V3.6A1.6 1.6 0 0 1 13 2ZM3 26.4h20a1.6 1.6 0 1 1 0 3.2H3a1.6 1.6 0 1 1 0-3.2Z"/></svg>
+              <span><small>Download on the</small><strong>App Store</strong></span>
+            </a>
+            <a class="btn ghost" href="#plan">See how it works</a>
+          </div>
+          <div class="placeholder-note">Coming soon. Gym Crush is in App Store review.</div>
         </div>
-        <div class="placeholder-note">Coming soon. Gym Crush is in App Store review.</div>
+
+        <div class="xstage" aria-hidden="true">
+          <div class="xtilt">
+            <div class="xphone">
+              <div class="xscreen">
+                <div class="xbase"></div>
+                <div class="xlayer" data-i="1" data-label="Your day at a glance" style="--l:0;--t:140;--w:640;--h:100"></div>
+                <div class="xlayer" data-i="2" data-label="Training score" style="--l:60;--t:255;--w:520;--h:330"></div>
+                <div class="xlayer" data-i="3" data-label="Minutes and sessions this week" style="--l:24;--t:620;--w:592;--h:390"></div>
+                <div class="xlayer" data-i="4" data-label="Weekly goal" style="--l:24;--t:1034;--w:592;--h:236"></div>
+                <div class="xlayer" data-i="5" data-label="Plan, lift, track, progress" style="--l:30;--t:1270;--w:580;--h:92"></div>
+              </div>
+            </div>
+          </div>
+          <div class="xlabels"></div>
+        </div>
       </div>
-      <div class="hero-art">
-        <div class="phone"><img src="assets/screens/today.webp" alt="Gym Crush Today screen with a training score of 72, minutes trained this week and weekly sessions" width="640" height="1391" fetchpriority="high"></div>
-        <div class="watch"><img src="assets/screens/watch-motion-counting.webp" alt="Apple Watch counting reps of a front squat warm-up set automatically" width="410" height="502"></div>
-      </div>
+      <a class="xscroll" href="#plan" aria-label="Scroll to features"><span></span>Scroll</a>
     </div>
+    <img class="sr-only" src="assets/screens/today.webp" alt="Gym Crush Today screen with a training score of 72, minutes trained this week, weekly sessions and the tab bar" width="640" height="1391">
   </section>
 
   <!-- Proof strip -->
@@ -67,7 +83,7 @@
       <ul>
         <li><div class="num">1<small>tap</small></div><div class="lbl">to log a set from your wrist</div></li>
         <li><div class="num">5<small>zones</small></div><div class="lbl">live heart rate while you lift</div></li>
-        <li><div class="num">0<small>accounts</small></div><div class="lbl">open it and start training</div></li>
+        <li><div class="num">3<small>set types</small></div><div class="lbl">reps, timed holds and distance</div></li>
         <li><div class="num">50<small>/ sec</small></div><div class="lbl">wrist-motion readings during every set</div></li>
       </ul>
     </div>
@@ -78,9 +94,9 @@
     <div class="wrap">
       <div class="feature">
         <div class="feature-copy">
-          <div class="eyebrow">Apple Watch</div>
-          <h2>Put the phone down. Your wrist keeps count.</h2>
-          <p class="lede">Start a set and Gym Crush watches the motion of every rep. When you rack the weight, your set is already filled in. Check it, swipe, done.</p>
+          <div class="eyebrow">Apple Watch · optional</div>
+          <h2>Wearing a Watch? It can keep count for you.</h2>
+          <p class="lede">Gym Crush works on iPhone and iPad on its own. Pair an Apple Watch and it counts every rep as you lift, so your set is already filled in when you rack the weight.</p>
           <ul class="checks">
             <li><span><strong>Automatic rep counting</strong> from your Watch's motion sensors, with the count ready to confirm when the set ends.</span></li>
             <li><span><strong>Say "cancel"</strong> right after a set to drop one that was counted by mistake. No buttons, no chalky screen taps.</span></li>
@@ -90,7 +106,7 @@
         </div>
         <div class="feature-art">
           <div class="watch"><img src="assets/screens/watch-set.webp" alt="Apple Watch set screen for a deadlift warm-up: 95 lb for 10 reps with a Log set button" width="410" height="502" loading="lazy"></div>
-          <div class="phone secondary"><img src="assets/screens/heart-rate.webp" alt="Workout heart rate card on iPhone with average and max bpm and time in each zone" width="640" height="1391" loading="lazy"></div>
+          <div class="watch"><img src="assets/screens/watch-motion-counting.webp" alt="Apple Watch counting reps of a front squat warm-up set automatically" width="410" height="502" loading="lazy"></div>
         </div>
       </div>
     </div>
@@ -137,7 +153,6 @@
           </ul>
         </div>
         <div class="feature-art">
-          <div class="phone secondary"><img src="assets/screens/live-workout.webp" alt="Live workout on iPhone: front squat set 2 of 5 with weight and reps steppers and a Done button" width="640" height="1385" loading="lazy"></div>
           <div class="phone"><img src="assets/screens/rest-timer.webp" alt="Rest timer at 52 seconds with +30 s and Skip buttons, and the next deadlift set of 195 lb for 4 reps" width="640" height="1391" loading="lazy"></div>
         </div>
       </div>
@@ -160,7 +175,7 @@
         </div>
         <div class="feature-art">
           <div class="phone"><img src="assets/screens/recovery.webp" alt="Recovery screen with front and back muscle maps and each muscle group marked 99% Ready" width="640" height="1385" loading="lazy"></div>
-          <div class="phone secondary"><img src="assets/screens/exercise.webp" alt="Back squat exercise detail with primary and secondary muscles highlighted and equipment variants" width="640" height="1385" loading="lazy"></div>
+          <div class="phone secondary"><img src="assets/screens/exercise.jpg" alt="Back squat exercise detail with primary and secondary muscles highlighted and equipment variants" width="640" height="1385" loading="lazy"></div>
         </div>
       </div>
     </div>
@@ -181,7 +196,7 @@
           </ul>
         </div>
         <div class="feature-art">
-          <div class="phone"><img src="assets/screens/calendar.webp" alt="Calendar screen with a 29-week streak, 3 sessions this week, a 20-week activity grid and the December month view" width="640" height="1391" loading="lazy"></div>
+          <div class="phone"><img src="assets/screens/calendar.jpg" alt="Calendar screen with a 29-week streak, 3 sessions this week, a 20-week activity grid and the December month view" width="640" height="1391" loading="lazy"></div>
         </div>
       </div>
     </div>
@@ -239,12 +254,10 @@
       <div class="gallery" tabindex="0" aria-label="App screenshots, scroll sideways">
         <figure><div class="phone"><img src="assets/screens/today.webp" alt="Today screen with training score" width="640" height="1391" loading="lazy"></div><figcaption>Today</figcaption></figure>
         <figure><div class="phone"><img src="assets/screens/programs.webp" alt="Weekly programs and templates" width="640" height="1391" loading="lazy"></div><figcaption>Programs</figcaption></figure>
-        <figure><div class="phone"><img src="assets/screens/live-workout.webp" alt="Live workout set tracking" width="640" height="1385" loading="lazy"></div><figcaption>Live workout</figcaption></figure>
         <figure><div class="phone"><img src="assets/screens/rest-timer.webp" alt="Rest timer" width="640" height="1391" loading="lazy"></div><figcaption>Rest timer</figcaption></figure>
-        <figure><div class="phone"><img src="assets/screens/heart-rate.webp" alt="Heart rate zones for a workout" width="640" height="1391" loading="lazy"></div><figcaption>Heart rate</figcaption></figure>
         <figure><div class="phone"><img src="assets/screens/recovery.webp" alt="Muscle recovery map" width="640" height="1385" loading="lazy"></div><figcaption>Recovery</figcaption></figure>
-        <figure><div class="phone"><img src="assets/screens/exercise.webp" alt="Exercise detail with muscle map" width="640" height="1385" loading="lazy"></div><figcaption>Exercise library</figcaption></figure>
-        <figure><div class="phone"><img src="assets/screens/calendar.webp" alt="Calendar with streak" width="640" height="1391" loading="lazy"></div><figcaption>Calendar</figcaption></figure>
+        <figure><div class="phone"><img src="assets/screens/exercise.jpg" alt="Exercise detail with muscle map" width="640" height="1385" loading="lazy"></div><figcaption>Exercise library</figcaption></figure>
+        <figure><div class="phone"><img src="assets/screens/calendar.jpg" alt="Calendar with streak" width="640" height="1391" loading="lazy"></div><figcaption>Calendar</figcaption></figure>
       </div>
     </div>
   </section>
@@ -256,14 +269,14 @@
         <div>
           <div class="eyebrow">Privacy</div>
           <h2>Your training stays yours.</h2>
-          <p class="lede">Your workouts, records and health data live on your devices. Gym Crush never sells data, never shows ads and never sends your health data to us.</p>
-          <p class="muted">Want to help improve rep counting? You can opt in to share anonymous motion data. It's off unless you turn it on. <a href="privacy.html">Read the privacy policy</a>.</p>
+          <p class="lede">Your workouts, records and health data are stored on your devices, and your data is never sold.</p>
+          <p class="muted">Want to help improve rep counting? You can choose to share motion data from your sets. It's off unless you turn it on. <a href="privacy.html">Read the privacy policy</a>.</p>
         </div>
-        <div class="zeros">
-          <div><b>0</b><span>ads</span></div>
-          <div><b>0</b><span>accounts</span></div>
-          <div><b>0</b><span>trackers</span></div>
-        </div>
+        <ul class="checks privacy-points">
+          <li><span><strong>Stored on your iPhone and iPad</strong>, included in your own device backups.</span></li>
+          <li><span><strong>Apple Health data stays private.</strong> It's used only for your features in the app.</span></li>
+          <li><span><strong>You choose what to share</strong>, from workout cards to plan exports.</span></li>
+        </ul>
       </div>
     </div>
   </section>
@@ -291,10 +304,6 @@
         <details>
           <summary>Can I bring my existing program?</summary>
           <p>Yes. Build templates by hand, start from a starter program, or ask any AI assistant to write a plan using the prompt in the app and paste it straight in.</p>
-        </details>
-        <details>
-          <summary>Do I need to create an account?</summary>
-          <p>No. Open the app and start training. There's no sign-up and nothing to log in to.</p>
         </details>
         <details>
           <summary>When can I download it?</summary>
@@ -333,6 +342,7 @@
 
 <div class="toast" role="status" aria-live="polite" id="toast"></div>
 
+<script src="hero.js" defer></script>
 <script>
   // PLACEHOLDER: paste the App Store URL here once Gym Crush is approved, e.g.
   // "https://apps.apple.com/app/gym-crush/id0000000000". While it's empty, every

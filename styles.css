@@ -301,3 +301,104 @@ section { scroll-margin-top: 72px; }
   .section { padding-top: 48px; }
   .feature { padding: 24px 0; }
 }
+
+/* ---------- Exploded-view hero ----------
+   hero.js sets --p on .xhero: 0 = layers pulled apart in 3D, 1 = one flat screen.
+   Layer boxes use the screenshot's own pixel grid (640 wide) via container units. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.xhero { --p: 0; position: relative; height: 300vh; }
+.xhero-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; overflow: hidden; }
+.xhero-grid { width: 100%; display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 24px; align-items: center; }
+.xhero-copy h1 { margin: 14px 0 20px; }
+.xhero-copy .cta-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 30px; }
+.xhero-copy { opacity: calc(1 - var(--p) * 0.15); }
+
+.xstage { position: relative; height: min(86vh, 860px); display: grid; place-items: center; perspective: 2200px; }
+.xtilt {
+  --q: calc(1 - var(--p));
+  transform-style: preserve-3d;
+  transform:
+    translateY(calc(var(--q) * 14%))
+    rotateX(calc(var(--q) * 50deg))
+    rotateZ(calc(var(--q) * -32deg))
+    scale(calc(1.05 - var(--p) * 0.05));
+  will-change: transform;
+}
+.xphone {
+  position: relative; width: min(330px, 38vh); padding: 11px; border-radius: 52px;
+  background: linear-gradient(145deg, #2a3236, #0c1012 60%, #1f262a);
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.08) inset, 0 40px 80px -30px rgba(0,0,0,0.75), 0 0 140px -30px rgba(43,214,217,calc(0.25 + var(--p) * 0.25));
+  transform-style: preserve-3d;
+}
+.xphone::after { content: ""; position: absolute; top: 22px; left: 50%; transform: translateX(-50%) translateZ(2px); width: 31%; height: 26px; border-radius: 20px; background: #000; }
+.xscreen {
+  position: relative; aspect-ratio: 640 / 1391; border-radius: 42px;
+  container-type: inline-size; transform-style: preserve-3d;
+}
+.xbase, .xlayer { background-image: url("assets/screens/today.webp"); background-repeat: no-repeat; background-size: 100cqw auto; }
+.xbase {
+  position: absolute; inset: 0; border-radius: inherit;
+  /* while exploded the base shows only the backdrop gradient, so the cards look lifted out of it */
+  filter: brightness(calc(0.35 + var(--p) * 0.65));
+}
+.xbase::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, #0D708C, #104B5C 30%, #121C1F 70%); opacity: calc(1 - var(--p)); }
+.xlayer {
+  --q: calc(1 - var(--p));
+  position: absolute;
+  left: calc(var(--l) / 640 * 100cqw); top: calc(var(--t) / 640 * 100cqw);
+  width: calc(var(--w) / 640 * 100cqw); height: calc(var(--h) / 640 * 100cqw);
+  background-position: calc(var(--l) / 640 * -100cqw) calc(var(--t) / 640 * -100cqw);
+  border-radius: 6cqw;
+  box-shadow: 0 calc(var(--q) * 30px) calc(var(--q) * 60px) rgba(0,0,0,calc(var(--q) * 0.55)), 0 0 0 calc(var(--q) * 1px) rgba(139,227,250,0.35);
+  will-change: transform;
+}
+.xlayer[data-i="1"] { transform: translate3d(calc(var(--q) * -4cqw), 0, calc(var(--q) * var(--zs, 1) * 380px)); border-radius: 2cqw; }
+.xlayer[data-i="2"] { transform: translate3d(calc(var(--q) * 6cqw), 0, calc(var(--q) * var(--zs, 1) * 300px)); border-radius: 50cqw 50cqw 6cqw 6cqw; }
+.xlayer[data-i="3"] { transform: translate3d(calc(var(--q) * -6cqw), 0, calc(var(--q) * var(--zs, 1) * 210px)); }
+.xlayer[data-i="4"] { transform: translate3d(calc(var(--q) * 6cqw), 0, calc(var(--q) * var(--zs, 1) * 130px)); }
+.xlayer[data-i="5"] { transform: translate3d(0, 0, calc(var(--q) * var(--zs, 1) * 60px)); border-radius: 8cqw; }
+
+.xlabels { position: absolute; inset: 0; pointer-events: none; }
+.xlabel {
+  position: absolute; display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  font-size: 14px; font-weight: 600; color: var(--text);
+  transform: translateY(-50%); transition: opacity .15s linear;
+}
+.xlabel::before { content: ""; width: 34px; height: 1px; background: linear-gradient(90deg, transparent, var(--accent)); }
+.xlabel span { background: rgba(9,33,40,0.85); border: 1px solid rgba(139,227,250,0.35); padding: 6px 12px; border-radius: 999px; backdrop-filter: blur(6px); }
+
+.xscroll {
+  position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+  opacity: calc(1 - var(--p) * 3);
+}
+.xscroll:hover { text-decoration: none; color: var(--text); }
+.xscroll span { width: 22px; height: 34px; border: 2px solid currentColor; border-radius: 12px; position: relative; }
+.xscroll span::after { content: ""; position: absolute; left: 50%; top: 6px; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: currentColor; animation: xwheel 1.6s infinite; }
+@keyframes xwheel { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(10px); opacity: 0; } }
+
+@media (max-width: 900px) {
+  .xhero { height: 260vh; }
+  .xhero-sticky { align-items: flex-start; padding-top: 28px; }
+  .xhero-grid { grid-template-columns: 1fr; gap: 0; }
+  .xhero-copy h1 { font-size: clamp(34px, 9vw, 48px); margin: 10px 0 12px; }
+  .xhero-copy .lede { font-size: 17px; }
+  .xhero-copy .cta-row { margin-top: 16px; }
+  .xhero-copy .btn.ghost, .xhero-copy .placeholder-note { display: none; }
+  .xstage { height: 52vh; height: 52svh; margin-top: 4px; }
+  .xphone { width: min(220px, 24svh); padding: 8px; border-radius: 38px; }
+  .xphone::after { top: 15px; height: 18px; }
+  .xscreen { border-radius: 31px; }
+  .xlabel { font-size: 12px; }
+  .xlabel::before { width: 16px; }
+  .xscroll { display: none; }
+}
+@media (max-width: 600px) { .xlabels { display: none; } .xhero { --zs: 0.5; } .xtilt { translate: 0 calc((1 - var(--p)) * 4%); } }
+@media (max-height: 700px) and (min-width: 901px) { .xphone { width: min(280px, 38vh); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .xhero { height: auto; --p: 1 !important; }
+  .xhero-sticky { position: relative; height: auto; padding: 56px 0; }
+  .xlabels, .xscroll { display: none; }
+}
