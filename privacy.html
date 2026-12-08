@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gym Crush Privacy Policy</title>
+<meta name="theme-color" content="#0D708C">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="legal">
+<!-- Same text as docs/privacy-policy.html; only the styling differs. Keep the two in sync. -->
+<header class="nav"><div class="wrap"><a class="brand" href="index.html"><img src="assets/app-icon.png" alt="" width="34" height="34">Gym Crush</a></div></header>
+<main>
+<a class="back" href="index.html">← Back to Gym Crush</a>
+<h1>Gym Crush Privacy Policy</h1>
+<p><strong>Effective date:</strong> December 7, 2026<br>
+<strong>Contact:</strong> <a href="mailto:rhinografix@gmail.com">rhinografix@gmail.com</a></p>
+<p>Gym Crush is a workout tracker for iPhone, iPad and Apple Watch. This policy explains what information the app uses, where it is kept, and what (if anything) leaves your device.</p>
+<p><strong>The short version:</strong> your workouts, templates, personal records and health information stay on your devices. Gym Crush has no accounts, no ads, no analytics SDKs and no tracking. The only thing it ever sends to us is anonymous rep-detection data, and only if you turn on <strong>Help improve rep detection</strong> in Settings. It is off by default.</p>
+<h2>1. Information stored on your devices</h2>
+<p>Gym Crush keeps the following on your iPhone or iPad (and, while a workout is running, on your Apple Watch). We cannot see any of it.</p>
+<ul>
+<li><strong>Workout data:</strong> templates, weekly programs, tags, exercises (including ones you create), logged workouts, sets, reps, weights, rest times, personal records and your training calendar.</li>
+<li><strong>About you:</strong> age, sex, height and body weight, used to set heart-rate zones, count body-weight sets, estimate energy burned and choose the muscle-map figure.</li>
+<li><strong>Settings and preferences</strong>, such as units, rest timers and set-detection options.</li>
+<li><strong>Motion recordings:</strong> when the Watch detects a set, the app may keep that set's wrist-motion recording on your iPhone so you can review or export it yourself from Settings.</li>
+</ul>
+<p>This data stays in the app's storage on your device. It is included in your device's own backups (such as iCloud Backup, if you use it), which are handled by Apple under Apple's privacy policy. Deleting the app deletes this data from the device.</p>
+<p>Your iPhone and Apple Watch exchange workout data directly with each other over Apple's Watch Connectivity so a workout can be followed and controlled on either device. This does not go through our servers.</p>
+<h2>2. Apple Health</h2>
+<p>With your permission, Gym Crush uses Apple Health (HealthKit):</p>
+<ul>
+<li><strong>Reads:</strong> date of birth, biological sex, height and body weight, to fill in About you. On Apple Watch, during a workout, it reads heart rate and active and resting energy burned to show live heart rate, heart-rate zones and calories.</li>
+<li><strong>Writes:</strong> each finished workout (as Traditional Strength Training), its active energy estimate, and, for workouts recorded on Apple Watch, the heart-rate and energy samples collected during it. If you delete a workout in Gym Crush, the app can also delete the matching workout and its samples from Apple Health.</li>
+</ul>
+<p>Health data is used only to provide these features. <strong>It is never sent to us or to any third party, never used for advertising or marketing, and never sold.</strong> It is not included in the optional rep-detection uploads described below. You can change or withdraw these permissions at any time in the Health app or in Settings → Health → Data Access &amp; Devices.</p>
+<h2>3. Apple Watch motion</h2>
+<p>During a workout on Apple Watch, Gym Crush uses the Watch's motion sensors (accelerometer and gyroscope, sampled about 50 times a second) to detect sets and count reps. This processing happens on your Watch and iPhone. Motion data leaves your device only if you turn on Help improve rep detection (section 5).</p>
+<h2>4. Microphone and speech recognition ("cancel" voice command)</h2>
+<p>If you enable the voice command, Gym Crush listens for the word <strong>"cancel"</strong> only during the short window after the Watch detects a set, so you can drop a set that was counted by mistake. The microphone is not on at any other time.</p>
+<p>Audio is not recorded, saved or sent to us. Recognition uses Apple's speech recognition. Where your iPhone supports on-device recognition for the language, the app requires it, so audio stays on the device. On devices that do not support on-device recognition, Apple may process the audio on its servers under Apple's own privacy policy. You can turn off microphone or speech recognition access at any time in iOS Settings.</p>
+<h2>5. Optional: Help improve rep detection</h2>
+<p>This setting is <strong>off unless you turn it on</strong> (Settings → Set detection → Help improve rep detection). When it is on, Gym Crush sends us the following so we can improve automatic rep counting:</p>
+<ul>
+<li>For each set the Watch detects: the raw wrist-motion recording (accelerometer and gyroscope samples), when it was recorded, the number of reps the Watch counted, the number of reps you logged, the exercise name and ID, whether it is a custom exercise, and the app version and build number.</li>
+<li>The names and settings of exercises you create.</li>
+<li>A <strong>random install ID</strong> generated by the app.</li>
+</ul>
+<p>It <strong>never</strong> sends your name, email address, Apple ID, location, heart rate or other health data, body measurements, or your workout history. The install ID is random and is not linked to your identity, your device identifiers or your Apple account. You can reset it in Settings at any time, after which new uploads cannot be linked to earlier ones.</p>
+<p>Uploads are queued on your device and sent when you are online. Turning the setting off stops all uploads and deletes anything still waiting on your device.</p>
+<p><strong>Where it goes.</strong> This data is stored with Supabase, our database and file-storage provider, which processes it on our behalf. The app can only add data; it cannot read back, change or delete anything already uploaded. Access to the stored data is limited to the Gym Crush developer.</p>
+<p><strong>How it is used.</strong> Only to develop, test and improve rep detection and the exercise library. It is not used for advertising, not sold, and not shared with anyone else except as required by law.</p>
+<p><strong>How long it is kept.</strong> We keep it until it is no longer needed to improve rep detection, and for no longer than 24 months after it is uploaded.</p>
+<p><strong>Deleting it.</strong> Because uploads are anonymous, we cannot find your data unless you give us the install ID it was sent with. To ask for deletion, contact us at <a href="mailto:rhinografix@gmail.com">rhinografix@gmail.com</a> with that ID, which you can copy from Settings → Set detection → Copy install ID. Alternatively, resetting the install ID ensures future uploads cannot be connected to past ones.</p>
+<h2>6. Sharing and exports you start</h2>
+<p>Gym Crush lets you share things yourself, for example a workout image, workout details, the AI plan prompt or an exported motion-recording file. When you use the system share sheet, the content goes to the app or person you choose and is then handled under their terms. If you take a photo for a workout image, the camera is used only for that, and images are saved to your photo library only when you ask.</p>
+<h2>7. What we do not do</h2>
+<ul>
+<li>No accounts or sign-in.</li>
+<li>No advertising, ad identifiers or cross-app tracking.</li>
+<li>No third-party analytics or crash-reporting SDKs.</li>
+<li>No selling or renting of data.</li>
+<li>No access to your location, contacts or browsing.</li>
+</ul>
+<h2>8. Children</h2>
+<p>Gym Crush is not directed to children under 13 (or the minimum age in your country), and we do not knowingly collect personal information from children.</p>
+<h2>9. Your choices and rights</h2>
+<p>You control everything described above: Health, microphone, speech recognition and camera access can be turned off in iOS Settings; the rep-detection upload is off by default and can be turned off at any time; and you can delete all on-device data by deleting the app. Depending on where you live (for example under the GDPR or the CCPA), you may have rights to access or delete personal information we hold. Since we hold only anonymous rep-detection data, contact us with your install ID and we will help.</p>
+<h2>10. Changes to this policy</h2>
+<p>If we change this policy, we will update the effective date above and, for significant changes, tell you in the app. If a change would send new kinds of data off your device, we will ask before doing so.</p>
+<h2>11. Contact</h2>
+<p>Questions or requests: <a href="mailto:rhinografix@gmail.com">rhinografix@gmail.com</a><br>
+Ryan Carandang, United States of America</p>
+</main>
+<footer class="footer"><div class="wrap"><a class="brand" href="index.html"><img src="assets/app-icon.png" alt="" width="34" height="34">Gym Crush</a><nav aria-label="Legal"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a><a href="mailto:rhinografix@gmail.com">Contact</a></nav><p class="fine">© 2026 Ryan Carandang.</p></div></footer>
+</body>
+</html>
