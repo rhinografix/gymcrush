@@ -1,6 +1,6 @@
 // Scroll-driven exploded-view hero.
-// Sets --p on .xhero from 0 (layers apart) to 1 (one flat screen) as the hero scrolls
-// past, and places a label beside each floating layer while it's exploded.
+// Starts as one flat screen (--p = 1) and pulls the layers apart in 3D as the hero scrolls
+// past (--p -> 0), placing a label beside each floating layer once it has separated.
 (function () {
   const hero = document.querySelector(".xhero");
   if (!hero) return;
@@ -16,7 +16,7 @@
     return el;
   });
 
-  // Ease so the layers settle gently, and finish assembling with scroll to spare.
+  // Ease so the layers separate smoothly, and finish exploding with scroll to spare.
   const ease = (t) => 1 - Math.pow(1 - t, 3);
   let ticking = false;
 
@@ -26,12 +26,13 @@
     const rect = hero.getBoundingClientRect();
     const travel = hero.offsetHeight - window.innerHeight;
     const raw = Math.min(1, Math.max(0, -rect.top / (travel * 0.8)));
-    const p = ease(raw);
+    const p = 1 - ease(raw);
     hero.style.setProperty("--p", p.toFixed(4));
+    hero.style.setProperty("--s", raw.toFixed(4));
 
-    // Labels: fade out over the first half of the assembly.
+    // Labels: fade in over the second half of the explosion.
     const box = labelsBox.getBoundingClientRect();
-    const fade = Math.max(0, 1 - p * 2.2);
+    const fade = Math.min(1, Math.max(0, (1 - p - 0.45) / 0.4));
     const narrow = window.innerWidth <= 900;
     layers.forEach((layer, i) => {
       const r = layer.getBoundingClientRect();

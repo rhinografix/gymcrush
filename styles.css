@@ -303,15 +303,15 @@ section { scroll-margin-top: 72px; }
 }
 
 /* ---------- Exploded-view hero ----------
-   hero.js sets --p on .xhero: 0 = layers pulled apart in 3D, 1 = one flat screen.
+   hero.js sets --p on .xhero: 1 = one flat screen (top of page), 0 = layers pulled apart in 3D.
    Layer boxes use the screenshot's own pixel grid (640 wide) via container units. */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.xhero { --p: 0; position: relative; height: 300vh; }
+.xhero { --p: 1; --s: 0; position: relative; height: 300vh; }
 .xhero-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; overflow: hidden; }
 .xhero-grid { width: 100%; display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 24px; align-items: center; }
 .xhero-copy h1 { margin: 14px 0 20px; }
 .xhero-copy .cta-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 30px; }
-.xhero-copy { opacity: calc(1 - var(--p) * 0.15); }
+.xhero-copy { opacity: calc(0.85 + var(--p) * 0.15); }
 
 .xstage { position: relative; height: min(86vh, 860px); display: grid; place-items: center; perspective: 2200px; }
 .xtilt {
@@ -371,7 +371,7 @@ section { scroll-margin-top: 72px; }
   position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%);
   display: flex; flex-direction: column; align-items: center; gap: 8px;
   font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
-  opacity: calc(1 - var(--p) * 3);
+  opacity: calc(1 - var(--s) * 3);
 }
 .xscroll:hover { text-decoration: none; color: var(--text); }
 .xscroll span { width: 22px; height: 34px; border: 2px solid currentColor; border-radius: 12px; position: relative; }
