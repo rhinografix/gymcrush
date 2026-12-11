@@ -89,20 +89,12 @@ a:hover { text-decoration: underline; }
 .btn.small { min-height: 38px; font-size: 15px; padding: 0 16px; }
 .btn.ghost { background: var(--accent-soft); color: var(--accent); }
 
-/* App Store button. PLACEHOLDER: when the app is approved, replace with Apple's
-   official "Download on the App Store" badge from
-   https://developer.apple.com/app-store/marketing/guidelines/ and set
-   APP_STORE_URL in index.html. */
-.store {
-  display: inline-flex; align-items: center; gap: 12px;
-  min-height: 58px; padding: 8px 22px 8px 18px; border-radius: 14px;
-  background: #000; color: #fff; border: 1px solid rgba(255,255,255,0.35);
-  font-family: var(--font); text-align: left; cursor: pointer;
-}
-.store:hover { text-decoration: none; border-color: var(--accent); }
-.store svg { width: 26px; height: 30px; flex: none; }
-.store small { display: block; font-size: 11px; letter-spacing: 0.02em; opacity: 0.85; }
-.store strong { display: block; font-size: 21px; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; }
+/* Apple's official "Download on the App Store" badge (black, en-us), served by
+   Apple's marketing toolbox. Don't recolour or alter it (Apple's guidelines). */
+.store { display: inline-block; line-height: 0; border-radius: 10px; }
+.store img { display: block; height: 52px; width: auto; }
+.store:hover { opacity: 0.85; }
+.store:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .placeholder-note {
   display: inline-flex; align-items: center; gap: 8px;
@@ -442,8 +434,7 @@ section { scroll-margin-top: 72px; }
   .xhero-copy h1 { font-size: clamp(28px, 8.4vw, 40px); margin: 0 0 8px; }
   .xhero-copy .lede { font-size: 15px; line-height: 1.45; margin: 0; }
   .xhero-copy .cta-row { margin-top: 12px; }
-  .xhero-copy .store { min-height: 48px; padding: 6px 16px 6px 14px; }
-  .xhero-copy .store strong { font-size: 18px; }
+  .xhero-copy .store img { height: 44px; }
   .xstage { height: 46svh; }
   .xphone { width: min(200px, 22svh); }
 }
