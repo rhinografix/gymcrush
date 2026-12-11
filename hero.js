@@ -33,14 +33,15 @@
     // Labels: fade in over the second half of the explosion.
     const box = labelsBox.getBoundingClientRect();
     const fade = Math.min(1, Math.max(0, (1 - p - 0.45) / 0.4));
-    const narrow = window.innerWidth <= 900;
     layers.forEach((layer, i) => {
       const r = layer.getBoundingClientRect();
       const label = labels[i];
       label.style.opacity = fade.toFixed(3);
       label.style.visibility = fade > 0 ? "visible" : "hidden";
       if (fade <= 0) return;
-      label.style.left = Math.min(r.right - box.left + 6, box.width - (narrow ? 120 : 200)) + "px";
+      // Keep each label fully on screen: clamp by its real width against the viewport edge.
+      const maxLeft = document.documentElement.clientWidth - 12 - box.left - label.offsetWidth;
+      label.style.left = Math.max(0, Math.min(r.right - box.left + 6, maxLeft)) + "px";
       label.style.top = (r.top + r.height / 2 - box.top) + "px";
     });
   }

@@ -70,7 +70,7 @@ a:hover { text-decoration: underline; }
   border-bottom: 1px solid var(--line);
 }
 .nav .wrap { display: flex; align-items: center; gap: 24px; height: 64px; }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 600; font-size: 19px; letter-spacing: -0.01em; }
+.brand { display: flex; white-space: nowrap; align-items: center; gap: 10px; color: var(--text); font-weight: 600; font-size: 19px; letter-spacing: -0.01em; }
 .brand:hover { text-decoration: none; }
 .brand img { width: 34px; height: 34px; border-radius: 8px; }
 .nav-links { display: flex; gap: 22px; margin-left: auto; font-size: 15px; }
@@ -80,7 +80,7 @@ a:hover { text-decoration: underline; }
 
 /* ---------- Buttons ---------- */
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  display: inline-flex; white-space: nowrap; align-items: center; justify-content: center; gap: 8px;
   min-height: 44px; padding: 0 20px; border-radius: 999px;
   font: 600 16px/1 var(--font); border: 0; cursor: pointer;
   background: var(--accent); color: var(--on-accent);
@@ -187,7 +187,15 @@ section { scroll-margin-top: 72px; }
 .feature-art { display: flex; justify-content: center; gap: 18px; align-items: flex-end; }
 .feature-art .phone { width: min(300px, 70vw); }
 .feature-art .phone.secondary { width: min(240px, 46vw); margin-bottom: 40px; }
-.feature-art .watch { width: 200px; }
+.feature-art .watch { flex: 0 1 200px; min-width: 0; }
+/* Grid items default to min-width:auto, so a wide child (two Watches side by side) would
+   stretch the single mobile column past the screen. Let columns shrink to the viewport. */
+.feature > * { min-width: 0; }
+@media (max-width: 600px) {
+  .feature-art { gap: 12px; }
+  .feature-art .watch { padding: 9px; border-radius: 40px; }
+  .feature-art .watch img { border-radius: 31px; }
+}
 @media (max-width: 900px) {
   .feature { grid-template-columns: 1fr; gap: 32px; }
   .feature.flip .feature-art { order: 0; }
@@ -415,3 +423,36 @@ section { scroll-margin-top: 72px; }
 @media (max-width: 900px) {
   .xparticles { -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.4), #000 45%); mask-image: linear-gradient(180deg, rgba(0,0,0,.4), #000 45%); }
 }
+
+/* ---------- Responsive fit fixes ----------
+   Small phones: keep the nav on one line. Short or narrow screens: pull the exploded
+   layers in less far so the top layer and labels stay inside the hero, and tighten the
+   hero copy so the phone is visible without scrolling. */
+@media (max-width: 360px) {
+  .nav .wrap { gap: 12px; }
+  .brand { font-size: 17px; }
+  .brand img { width: 30px; height: 30px; }
+  .nav .btn.small { padding: 0 12px; font-size: 14px; }
+}
+@media (min-width: 601px) and (max-width: 900px) { .xhero { --zs: 0.6; } }
+@media (max-height: 820px) and (min-width: 901px) { .xhero { --zs: 0.7; } }
+@media (max-width: 900px) and (max-height: 740px) {
+  .xhero-sticky { padding-top: 16px; }
+  .xhero-copy .eyebrow { display: none; }
+  .xhero-copy h1 { font-size: clamp(28px, 8.4vw, 40px); margin: 0 0 8px; }
+  .xhero-copy .lede { font-size: 15px; line-height: 1.45; margin: 0; }
+  .xhero-copy .cta-row { margin-top: 12px; }
+  .xhero-copy .store { min-height: 48px; padding: 6px 16px 6px 14px; }
+  .xhero-copy .store strong { font-size: 18px; }
+  .xstage { height: 46svh; }
+  .xphone { width: min(200px, 22svh); }
+}
+@media (max-width: 900px) {
+  /* Stick below the 64px nav so the hero copy never slides under it. */
+  .xhero-sticky { top: 64px; height: calc(100vh - 64px); height: calc(100svh - 64px); }
+  /* Drop the exploded stack a little so its top layer clears the App Store button. */
+  .xtilt { translate: 0 calc((1 - var(--p)) * 10%); }
+  /* On the smallest screens the copy sits above any layer that still reaches it. */
+  .xhero-copy { position: relative; z-index: 2; }
+}
+@media (max-width: 900px) and (max-height: 600px) { .xhero { --zs: 0.35; } }
