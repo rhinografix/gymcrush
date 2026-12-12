@@ -305,8 +305,8 @@
           <p>Yes. Build templates by hand, start from a starter program, or ask any AI assistant to write a plan using the prompt in the app and paste it straight in.</p>
         </details>
         <details>
-          <summary>When can I download it?</summary>
-          <p>Gym Crush is in App Store review now. The download buttons on this page will go live the day it's approved.</p>
+          <summary>Where can I download it?</summary>
+          <p>Gym Crush is available now on the App Store for iPhone, iPad and Apple Watch. Tap any download button on this page, or <a class="js-app-store" href="#download">get it on the App Store</a>.</p>
         </details>
       </div>
     </div>
@@ -359,7 +359,7 @@
     }
     el.addEventListener("click", (e) => {
       e.preventDefault();
-      toast.textContent = "Gym Crush is in App Store review. The download link is coming soon.";
+      toast.textContent = "The App Store link is not available right now. Please try again soon.";
       toast.classList.add("show");
       clearTimeout(hideTimer);
       hideTimer = setTimeout(() => toast.classList.remove("show"), 3200);
