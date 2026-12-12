@@ -1,0 +1,19 @@
+Notes for App Review (paste into App Review Information > Notes)
+
+No sign-in is needed. Every feature works right after onboarding.
+
+What changed in 1.0.1 and how to see it:
+
+1. iCloud backup and sync (CloudKit, the user's private database). On a new install it is on by default and explained during onboarding. Earlier installs are asked once. To check it: Settings (gear on the Today tab) > Backup. Data goes only to the user's own iCloud account. We run no server for it and cannot read it. If the device is not signed in to iCloud, the app keeps working with data on the device and Settings > Backup says so.
+
+2. Widgets. Long-press the Home Screen > Edit > Add Widget > Gym Crush. Small and Medium sizes for the Home Screen, plus Circular, Rectangular and Inline for the Lock Screen. They show the weekly streak, the next planned workout and this week's volume. Log one workout first so they have data.
+
+3. Share card. Start any workout from the Workout tab, log a set, tap Finish. The summary shows a "Post it" card; tap Share workout to open the editor. It builds an image (Post or Story size) from a muscle map, a photo from Photos, or one taken with the Camera button. Camera access is asked only when the user taps Camera.
+
+4. Ratings use the system review prompt (StoreKit requestReview), asked at most once, after 7 days of use or 5 logged workouts. Settings also has Send feedback (opens Mail to ryan@gymcrushtraining.com) and Rate Gym Crush.
+
+5. Apple Watch is optional. Without a paired Watch, the workout screen shows a short note that heart rate and calories come from Apple Health when another wearable writes them, and heart rate, calorie and rep-detection features are hidden when there is no source.
+
+HealthKit: reads body weight, heart rate and active energy, and saves finished workouts to Health, only after the user allows it.
+
+Contact: Ryan Carandang, ryan@gymcrushtraining.com, (714) 719-6486

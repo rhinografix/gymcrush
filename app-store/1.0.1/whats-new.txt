@@ -1,0 +1,8 @@
+What's new in 1.0.1
+
+• iCloud backup and sync. Your workouts, templates and programs are saved to your own iCloud and stay in step between your iPhone and iPad. No account to make.
+• Widgets. Keep your streak, your next workout and this week's volume on your Home Screen and Lock Screen.
+• Bolder share card. Post your session to your story or feed with your own photo or a muscle map. The built-in camera now holds the right orientation on every iPhone.
+• Better rep counting on short, heavy sets with Apple Watch.
+• No Apple Watch? Gym Crush now tells you up front, uses heart rate and calories from other wearables through Apple Health, and hides what it can't measure.
+• Send feedback and rate the app right from Settings.
