@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Program store admin · Gym Crush</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<main class="wrap admin">
+  <header class="admin-head">
+    <div>
+      <p class="eyebrow">Gym Crush</p>
+      <h1>Program store admin</h1>
+    </div>
+    <button id="signout" class="ghost" hidden>Sign out</button>
+  </header>
+
+  <section id="signin" class="panel" hidden>
+    <h2>Sign in</h2>
+    <p class="muted">Paste your admin key. It's saved in your Mac's Keychain as “Gym Crush store admin”. This browser remembers it until you sign out.</p>
+    <form id="signin-form" class="row">
+      <input id="token" type="password" autocomplete="off" placeholder="Admin key" required minlength="32">
+      <button type="submit">Sign in</button>
+    </form>
+    <p id="signin-error" class="error" hidden></p>
+  </section>
+
+  <div id="app" hidden>
+    <nav class="tabs" role="tablist">
+      <button data-tab="overview" class="on">Sales</button>
+      <button data-tab="products">Products</button>
+      <button data-tab="flash">Flash sales</button>
+      <button data-tab="creators">Creators</button>
+      <button data-tab="payouts">Payouts</button>
+      <button data-tab="purchases">Purchases</button>
+      <button data-tab="settings">Settings</button>
+    </nav>
+    <p id="toast" class="toast" hidden></p>
+    <section data-panel="overview"></section>
+    <section data-panel="products" hidden></section>
+    <section data-panel="flash" hidden></section>
+    <section data-panel="creators" hidden></section>
+    <section data-panel="payouts" hidden></section>
+    <section data-panel="purchases" hidden></section>
+    <section data-panel="settings" hidden></section>
+  </div>
+</main>
+<script src="admin.js"></script>
+</body>
+</html>
