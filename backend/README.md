@@ -21,5 +21,18 @@ Flash sale prices are set in App Store Connect through its API, using the key sa
 Settings tab (`store.settings.asc_*`). The app shows a sale only while StoreKit's live price is below
 the regular price, so a sale that hasn't reached the App Store never shows.
 
+Program posters: the admin's poster editor (`admin/poster.js`) renders a 1600×1000 poster in the
+app's poster style from a photo (or takes a finished image as-is) and posts it to
+`POST /admin/products/<id>/poster`; the function stores it in the public Storage bucket
+`program-posters` and sets `products.poster_url`. `{ "clear": true }` goes back to the built-in poster.
+App 1.0.4+ prefers `posterURL` over its bundled art. `admin/posters/` holds copies of the built-in posters
+for the admin's thumbnails.
+
+Creator statements: `POST /admin/payouts/<id>` marks a statement paid (with an optional reference);
+`GET /admin/payouts/<id>/email` returns the branded statement email (`email.ts`) for preview;
+`POST /admin/payouts/notify { period: "YYYY-MM" }` emails every paid, not-yet-emailed statement of that
+month to its creator through Resend (key, From and Reply-To in `store.settings.email_*`), with an
+idempotency key per statement, and records `notified_at`.
+
 Deploy the function with the Supabase CLI (`supabase functions deploy store --no-verify-jwt`) or the
-Supabase MCP `deploy_edge_function` with all five files in the folder.
+Supabase MCP `deploy_edge_function` with all six files in the folder.

@@ -11,6 +11,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import postgres from "postgres";
 import { AppleSignatureError, AppleTransaction, BUNDLE_ID, verifyAppleJWS } from "./apple.ts";
 import { applyPriceSchedule } from "./asc.ts";
+import { EmailError, sendEmail, Statement, statementEmail } from "./email.ts";
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { prepare: false, max: 3 });
 
@@ -138,7 +139,8 @@ async function isAdmin(req: Request) {
 
 async function overview() {
   const [settings] = await sql`select apple_commission_pct::float, default_creator_share_pct::float,
-    asc_key_id, asc_issuer_id, (asc_private_key is not null and asc_private_key <> '') as has_asc_key from store.settings`;
+    asc_key_id, asc_issuer_id, (asc_private_key is not null and asc_private_key <> '') as has_asc_key,
+    (email_api_key is not null and email_api_key <> '') as has_email_key, email_from, email_reply_to from store.settings`;
   const creators = await sql`select id, name, bio, email, payout_method, payout_details, share_pct::float, active, created_at from store.creators order by name`;
   const products = await sql`select id, product_id, asc_iap_id, name, creator_id, enabled, featured, featured_rank, sort,
     regular_price_usd::float as regular_price, content is not null as has_content, poster_url from store.products order by sort, name`;
@@ -166,7 +168,7 @@ async function overview() {
   const recent = await sql`select transaction_id, product_id, store_product, purchased_at, price_usd::float, currency, price_local::float,
     storefront, environment, revoked_at, source, sale_id from store.purchases order by purchased_at desc limit 100`;
   const payouts = await sql`select p.*, p.amount_usd::float as amount, p.gross_usd::float as gross, p.net_usd::float as net,
-    p.apple_fee_usd::float as apple_fee, p.share_pct::float as share, c.name as creator_name, c.payout_method, c.payout_details
+    p.apple_fee_usd::float as apple_fee, p.share_pct::float as share, c.name as creator_name, c.email as creator_email, c.payout_method, c.payout_details
     from store.payouts p join store.creators c on c.id = p.creator_id order by p.period desc, c.name`;
   return { settings, creators, products, sales, totals, byProduct, byCreator, recent, payouts };
 }
@@ -272,6 +274,99 @@ async function generatePayouts(period: string) {
   return { statements: rows.length };
 }
 
+// ---------- posters ----------
+
+const POSTER_BUCKET = "program-posters";
+const storageURL = (path: string) => `${Deno.env.get("SUPABASE_URL")}/storage/v1/object/${path}`;
+
+/** Saves a poster (data URL from the admin's poster editor) to public storage and points the product at it. */
+async function savePoster(productId: string, b: Record<string, unknown>) {
+  const [p] = await sql`select poster_url from store.products where id = ${productId}`;
+  if (!p) throw new UserError("Unknown product");
+  let url: string | null = null;
+  if (!b.clear) {
+    const m = String(b.image ?? "").match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/);
+    if (!m) throw new UserError("Pick a JPEG, PNG or WebP image");
+    const bytes = Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0));
+    if (bytes.length > 5 * 1024 * 1024) throw new UserError("Posters must be under 5 MB");
+    const ext = m[1] === "image/png" ? "png" : m[1] === "image/webp" ? "webp" : "jpg";
+    // A new name each time, so the app and its image cache never show the old poster.
+    const name = `${productId}-${Date.now().toString(36)}.${ext}`;
+    const res = await fetch(storageURL(`${POSTER_BUCKET}/${name}`), {
+      method: "POST",
+      headers: { Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`, "Content-Type": m[1], "Cache-Control": "max-age=31536000" },
+      body: bytes,
+    });
+    if (!res.ok) throw new UserError(`Couldn't save the poster (${res.status}): ${(await res.text()).slice(0, 200)}`);
+    url = storageURL(`public/${POSTER_BUCKET}/${name}`);
+  }
+  await sql`update store.products set poster_url = ${url}, updated_at = now() where id = ${productId}`;
+  // Tidy up the poster this one replaced, if it was ours.
+  const old = String(p.poster_url ?? "").split(`/object/public/${POSTER_BUCKET}/`)[1];
+  if (old) {
+    await fetch(storageURL(`${POSTER_BUCKET}/${old}`), {
+      method: "DELETE", headers: { Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}` },
+    }).catch(() => {});
+  }
+  return { poster_url: url };
+}
+
+// ---------- statement emails ----------
+
+async function loadStatement(id: string): Promise<(Statement & { email: string | null; status: string; notifiedAt: Date | null }) | null> {
+  const [p] = await sql`
+    select p.*, p.gross_usd::float as gross, p.apple_fee_usd::float as apple_fee, p.net_usd::float as net,
+      p.share_pct::float as share, p.amount_usd::float as amount, c.name, c.email, c.payout_method, c.payout_details,
+      (select apple_commission_pct::float from store.settings) as apple_pct
+    from store.payouts p join store.creators c on c.id = p.creator_id where p.id = ${id}`;
+  if (!p) return null;
+  const start = p.period;
+  const lines = await sql`
+    select coalesce(pr.name, pu.product_id) as name,
+      count(*) filter (where pu.purchased_at >= ${start}::date and pu.purchased_at < ${start}::date + interval '1 month')::int as units,
+      coalesce(sum(pu.price_usd) filter (where pu.purchased_at >= ${start}::date and pu.purchased_at < ${start}::date + interval '1 month'), 0)::float as sold,
+      count(*) filter (where pu.revoked_at >= ${start}::date and pu.revoked_at < ${start}::date + interval '1 month')::int as refunds,
+      coalesce(sum(pu.price_usd) filter (where pu.revoked_at >= ${start}::date and pu.revoked_at < ${start}::date + interval '1 month'), 0)::float as refunded
+    from store.purchases pu left join store.products pr on pr.id = pu.store_product
+    where pu.environment = 'Production' and pu.creator_id = ${p.creator_id}
+      and ((pu.purchased_at >= ${start}::date and pu.purchased_at < ${start}::date + interval '1 month')
+        or (pu.revoked_at >= ${start}::date and pu.revoked_at < ${start}::date + interval '1 month'))
+    group by 1 order by sold desc, name`;
+  return {
+    id: p.id, period: new Date(p.period).toISOString().slice(0, 10), creatorName: p.name, units: p.units, refunds: p.refunds,
+    gross: p.gross, appleFee: p.apple_fee, applePct: p.apple_pct, net: p.net, share: p.share, amount: p.amount,
+    payoutMethod: p.payout_method ?? "", payoutDetails: p.payout_details ?? "", paidAt: p.paid_at, reference: p.reference,
+    lines: lines.map((l) => ({ name: l.name, units: l.units, gross: Math.round((l.sold - l.refunded) * 100) / 100, refunds: l.refunds, refunded: l.refunded })),
+    email: p.email, status: p.status, notifiedAt: p.notified_at,
+  };
+}
+
+/** Emails every creator whose statement for the month is marked paid and hasn't been emailed yet. */
+async function notifyPaid(period: string) {
+  if (!/^\d{4}-\d{2}$/.test(period)) throw new UserError("Period must be YYYY-MM");
+  const [s] = await sql`select email_api_key, email_from, email_reply_to from store.settings`;
+  if (!s?.email_api_key || !s.email_from) throw new UserError("Set up statement emails in Settings first (email service key and From address)");
+  const ids = await sql`select id from store.payouts where period = ${period + "-01"}::date and status = 'paid' and notified_at is null`;
+  const sent: string[] = [], skipped: string[] = [], failed: string[] = [];
+  for (const { id } of ids) {
+    const st = await loadStatement(id);
+    if (!st) continue;
+    if (!st.email) { skipped.push(`${st.creatorName} (no email)`); continue; }
+    const { subject, html, text } = statementEmail(st);
+    try {
+      await sendEmail(s.email_api_key, { from: s.email_from, to: st.email, replyTo: s.email_reply_to, subject, html, text }, `gymcrush-payout-${id}`);
+      await sql`update store.payouts set notified_at = now(), notified_to = ${st.email}, notify_error = null where id = ${id}`;
+      sent.push(st.creatorName);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      await sql`update store.payouts set notify_error = ${msg} where id = ${id}`;
+      failed.push(`${st.creatorName}: ${msg}`);
+      if (!(e instanceof EmailError)) throw e;
+    }
+  }
+  return { sent, skipped, failed };
+}
+
 class UserError extends Error {}
 
 async function admin(req: Request, path: string) {
@@ -289,6 +384,15 @@ async function admin(req: Request, path: string) {
     }
     m = path.match(/^\/admin\/products\/(store-[a-z0-9-]+)\/apply-prices$/);
     if (req.method === "POST" && m) return json(req, await applySaleToAppStore(m[1]));
+    m = path.match(/^\/admin\/products\/(store-[a-z0-9-]+)\/poster$/);
+    if (req.method === "POST" && m) return json(req, await savePoster(m[1], body));
+    m = path.match(/^\/admin\/payouts\/([0-9a-f-]+)\/email$/);
+    if (req.method === "GET" && m) {
+      const st = await loadStatement(m[1]);
+      if (!st) return json(req, { error: "Not found" }, 404);
+      return json(req, { to: st.email, ...statementEmail(st) });
+    }
+    if (req.method === "POST" && path === "/admin/payouts/notify") return json(req, await notifyPaid(String(body.period ?? "")));
     if (req.method === "POST" && path === "/admin/payouts/generate") return json(req, await generatePayouts(String(body.period ?? "")));
     m = path.match(/^\/admin\/payouts\/([0-9a-f-]+)$/);
     if (req.method === "POST" && m) {
@@ -301,6 +405,8 @@ async function admin(req: Request, path: string) {
       const v: Record<string, unknown> = {};
       for (const f of ["apple_commission_pct", "default_creator_share_pct", "asc_key_id", "asc_issuer_id"]) if (f in body) v[f] = body[f];
       if (typeof body.asc_private_key === "string" && body.asc_private_key.includes("PRIVATE KEY")) v.asc_private_key = body.asc_private_key;
+      for (const f of ["email_from", "email_reply_to"]) if (f in body) v[f] = String(body[f]).trim() || null;
+      if (typeof body.email_api_key === "string" && body.email_api_key.trim().startsWith("re_")) v.email_api_key = body.email_api_key.trim();
       if (Object.keys(v).length) await sql`update store.settings set ${sql(v)}, updated_at = now()`;
       return json(req, { ok: true });
     }
