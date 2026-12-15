@@ -367,6 +367,20 @@ async function notifyPaid(period: string) {
   return { sent, skipped, failed };
 }
 
+/** A made-up statement for the first creator, so the email can be previewed (and test-sent) before any real sales. */
+async function sampleStatement(): Promise<Statement> {
+  const [c] = await sql`select name, payout_method, payout_details, share_pct::float as share from store.creators where active order by created_at limit 1`;
+  const [s] = await sql`select apple_commission_pct::float as fee, default_creator_share_pct::float as share from store.settings`;
+  const share = c?.share ?? s.share, gross = 59.80, fee = Math.round(gross * s.fee) / 100, net = Math.round((gross - fee) * 100) / 100;
+  const last = new Date(); last.setUTCDate(1); last.setUTCMonth(last.getUTCMonth() - 1);
+  return {
+    id: "sample", period: last.toISOString().slice(0, 10), creatorName: c?.name ?? "Sample Creator", units: 20, refunds: 0,
+    gross, appleFee: fee, applePct: s.fee, net, share, amount: Math.round(net * share) / 100,
+    payoutMethod: c?.payout_method || "PayPal", payoutDetails: c?.payout_details || "creator@example.com", paidAt: new Date(), reference: "SAMPLE-123",
+    lines: [{ name: "Sample program", units: 20, gross, refunds: 0, refunded: 0 }],
+  };
+}
+
 class UserError extends Error {}
 
 async function admin(req: Request, path: string) {
@@ -386,6 +400,23 @@ async function admin(req: Request, path: string) {
     if (req.method === "POST" && m) return json(req, await applySaleToAppStore(m[1]));
     m = path.match(/^\/admin\/products\/(store-[a-z0-9-]+)\/poster$/);
     if (req.method === "POST" && m) return json(req, await savePoster(m[1], body));
+    if (req.method === "GET" && path === "/admin/payouts/sample/email") {
+      return json(req, { to: "(sample: not sent)", ...statementEmail(await sampleStatement()) });
+    }
+    if (req.method === "POST" && path === "/admin/email/test") {
+      const [s] = await sql`select email_api_key, email_from, email_reply_to from store.settings`;
+      if (!s?.email_api_key || !s.email_from) throw new UserError("Save the Resend API key and a From address first");
+      const to = String(body.to ?? s.email_reply_to ?? "").trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) throw new UserError("Enter an address to send the test to");
+      const { subject, html, text } = statementEmail(await sampleStatement());
+      try {
+        await sendEmail(s.email_api_key, { from: s.email_from, to, replyTo: s.email_reply_to, subject: `[Test] ${subject}`, html, text }, `gymcrush-test-${Date.now()}`);
+      } catch (e) {
+        if (e instanceof EmailError) throw new UserError(e.message);
+        throw e;
+      }
+      return json(req, { sent: to });
+    }
     m = path.match(/^\/admin\/payouts\/([0-9a-f-]+)\/email$/);
     if (req.method === "GET" && m) {
       const st = await loadStatement(m[1]);

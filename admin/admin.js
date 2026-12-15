@@ -257,6 +257,7 @@
       <div class="panel"><h2>Monthly statements</h2>
         <p class="muted">A statement is: App Store sales in the month, less refunds that happened in the month, less Apple's ${s.apple_commission_pct}% commission, times the creator's commission (default ${s.default_creator_share_pct}%). Sandbox and TestFlight purchases don't count. Run it after the month ends; running it again updates statements that aren't paid yet.</p>
         <form id="gen" class="row"><div><label>Month</label><input name="period" type="month" value="${lastMonth}"></div><button type="submit">Create statements</button></form>
+        <p class="note">Each statement gets a <b>Mark paid</b> and a <b>Preview email</b> button. <a href="#" id="sample-preview">Preview a sample statement email</a></p>
       </div>
       ${months.length ? `<div class="panel">
         <div class="row spread"><h2>Statements</h2>
@@ -284,11 +285,15 @@
             : paid.length ? `Everyone paid this month${noEmail.length ? " who has an email address" : ""} has been emailed.` : "Mark creators paid first."}
             ${noEmail.length ? ` ${noEmail.map((p) => esc(p.creator_name)).join(", ")} ${noEmail.length === 1 ? "has" : "have"} no email address, so they'll be skipped. Add one on the Creators tab.` : ""}</span>
         </div>
-        <p><button class="ghost small" id="csv">Download CSV</button></p></div>` : `<div class="panel"><h2>Statements</h2><p class="muted">No statements yet.</p></div>`}`;
+        <p><button class="ghost small" id="csv">Download CSV</button></p></div>` : `<div class="panel"><h2>Statements</h2><p class="muted">No statements yet. A statement is made for each creator who had App Store sales in the month you pick above${data.totals.some((t) => t.environment === "Production" && (t.units || t.refunds)) ? "" : ", and there haven't been any App Store sales of creator programs yet (TestFlight and sandbox purchases don't count)"}. Once there are, press <i>Create statements</i> and each creator's row gets <i>Mark paid</i> and <i>Preview email</i>, with <i>Email paid creators</i> underneath.</p></div>`}`;
     $("#gen").addEventListener("submit", (e) => {
       e.preventDefault();
       const period = new FormData(e.target).get("period");
       act(async () => { const r = await api("/admin/payouts/generate", { method: "POST", body: { period } }); payoutMonth = period; toast(`${r.statements} statement(s) updated`); });
+    });
+    $("#sample-preview").addEventListener("click", async (e) => {
+      e.preventDefault();
+      try { showEmail(await api("/admin/payouts/sample/email")); } catch (err) { toast(err.message, true); }
     });
     $("#pm")?.addEventListener("change", (e) => { payoutMonth = e.target.value; renderPayouts(); });
     $('[data-panel="payouts"] [data-goto]')?.addEventListener("click", (e) => { e.preventDefault(); showTab(e.target.dataset.goto); });
@@ -368,14 +373,20 @@
         <p class="muted">Monthly statements go out through <a href="https://resend.com" target="_blank" rel="noopener">Resend</a>. Create an API key there (Sending access) and verify your domain so mail comes from gymcrushtraining.com. ${s.has_email_key ? "<b>A key is saved.</b> Paste a new one to replace it." : "<b>No key saved yet.</b>"}</p>
         <form id="emailf"><div class="grid">
           <div><label>Resend API key</label><input name="email_api_key" type="password" autocomplete="off" placeholder="re_…"></div>
-          <div><label>From</label><input name="email_from" value="${esc(s.email_from)}" placeholder="Gym Crush &lt;payouts@gymcrushtraining.com&gt;"></div>
-          <div><label>Replies go to</label><input name="email_reply_to" type="email" value="${esc(s.email_reply_to)}" placeholder="ryan@gymcrushtraining.com"></div>
-        </div><button type="submit">Save</button></form></div>
+          <div><label>From</label><input name="email_from" value="${esc(s.email_from || "Gym Crush <payouts@gymcrushtraining.com>")}"></div>
+          <div><label>Replies go to</label><input name="email_reply_to" type="email" value="${esc(s.email_reply_to || "ryan@gymcrushtraining.com")}"></div>
+        </div>${s.has_email_key && !s.email_from ? '<p class="error">The From address isn\'t saved yet. Check it and press Save.</p>' : ""}<button type="submit">Save</button></form>
+        <form id="testf" class="row" style="margin-top:16px"><div><label>Send a sample statement to</label><input name="to" type="email" value="${esc(s.email_reply_to || "")}" placeholder="you@example.com" required></div><button type="submit" class="ghost" ${s.has_email_key && s.email_from ? "" : "disabled"}>Send test email</button></form></div>
       <div class="panel"><h2>Refund notices</h2>
         <p class="muted">In App Store Connect › App Information › App Store Server Notifications, set both Production and Sandbox URLs to:</p>
         <p><code>${API}/apple-notifications</code> (Version 2)</p></div>`;
     $("#rev").addEventListener("submit", (e) => { e.preventDefault(); act(() => api("/admin/settings", { method: "POST", body: Object.fromEntries(new FormData(e.target)) }), "Saved"); });
     $("#emailf").addEventListener("submit", (e) => { e.preventDefault(); act(() => api("/admin/settings", { method: "POST", body: Object.fromEntries(new FormData(e.target)) }), "Saved"); });
+    $("#testf").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const to = new FormData(e.target).get("to");
+      act(async () => { await api("/admin/email/test", { method: "POST", body: { to } }); toast(`Test email sent to ${to}`); });
+    });
     $("#ascf").addEventListener("submit", (e) => { e.preventDefault(); act(() => api("/admin/settings", { method: "POST", body: Object.fromEntries(new FormData(e.target)) }), "Key saved"); });
   }
 
