@@ -47,7 +47,7 @@ def header():
     s = W / 1320
     c = R.background(W, H, (W * 0.5, H * 0.45), seed=21).convert("RGBA")
     # row of phones across the full width; middle phone sits behind the watch
-    row = [("calendar", -9, 0.10), ("programs", -5, 0.30), ("recovery", 5, 0.70), ("exercise", 9, 0.90)]
+    row = [("calendar", -9, 0.10), ("store", -5, 0.30), ("recovery", 5, 0.70), ("exercise", 9, 0.90)]
     for name, ang, fx in sorted(row, key=lambda r: -abs(r[1])):
         width = 700 if ang == 0 else 640
         p = R.phone(R.load(name), width)
@@ -69,7 +69,7 @@ def search():
     c = R.background(W, H, (W * 0.5, H * 0.55), seed=34).convert("RGBA")
     sx, sy, sw, sh = 836, 765, 2168, 1030
     # phones fanned behind, rising from the bottom
-    row = [("recovery", -10, 0.15), ("programs", -5, 0.30), ("calendar", 5, 0.70), ("rest-timer", 10, 0.85)]
+    row = [("recovery", -10, 0.15), ("store", -5, 0.30), ("calendar", 5, 0.70), ("rest-timer", 10, 0.85)]
     for name, ang, fx in sorted(row, key=lambda r: -abs(r[1])):
         width = 1000 if ang == 0 else 900
         p = R.phone(R.load(name), width)
