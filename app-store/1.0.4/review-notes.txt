@@ -1,0 +1,19 @@
+Notes for App Review (paste into App Review Information > Notes)
+
+No sign-in is needed. Every feature works right after onboarding.
+
+What changed in 1.0.4 and how to see it:
+
+1. Redeem code. Workout tab > Program store. At the bottom of the store (and of each program's page), next to Restore purchases, there is a Redeem code button. It opens Apple's offer code redemption sheet (StoreKit offerCodeRedemption) for codes we create in App Store Connect for our non-consumable programs. A redeemed program downloads into Templates like a purchase.
+
+2. Start any template. Workout tab > Choose a template opens a list of every template. Tapping a program card opens the program's page with its workouts.
+
+3. Auto progress. After a template has been done once, starting it again may show a sheet suggesting heavier weights or more reps, based on the last session. The user can accept or skip.
+
+4. Apple Watch is optional. Watch commands now reach the iPhone app even when it is in the background.
+
+The Program store sells 10 one-time (non-consumable) workout programs. Restore purchases is on the same screen.
+
+HealthKit: reads body weight, heart rate and active energy, and saves finished workouts to Health, only after the user allows it.
+
+Contact: Ryan Carandang, ryan@gymcrushtraining.com, (714) 719-6486

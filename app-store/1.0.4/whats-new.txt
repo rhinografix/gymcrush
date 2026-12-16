@@ -1,0 +1,8 @@
+What's new in 1.0.4
+
+• Redeem a code. Got a promo code for a program? Tap Redeem code in the Program store and it downloads straight into Templates.
+• Start any template from the Workout tab, and open a program to see every workout in it.
+• Auto progress. When your last session felt easy or you beat your reps on every set, Gym Crush offers to bump your weights or reps before you start.
+• Start a set from Apple Watch even when your iPhone app is in the background.
+• Type exact values when editing a template, plus fixes to workout durations and a full-width muscle heat map.
+• Fresh program posters in the store.
