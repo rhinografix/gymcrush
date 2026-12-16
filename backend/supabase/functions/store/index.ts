@@ -72,7 +72,8 @@ async function recordTransaction(t: AppleTransaction, source: "app" | "notificat
     : [];
   // Apple reports the price in the buyer's currency. US dollars are exact; other storefronts are
   // counted at the US price of the same tier (Apple equalises tiers across storefronts).
-  const priceUSD = t.currency === "USD" && t.price != null ? t.price / 1000 : sale?.price ?? product?.regular ?? null;
+  // A free offer code (or any $0 transaction) is $0 in every currency, so it never counts as revenue.
+  const priceUSD = t.price === 0 ? 0 : t.currency === "USD" && t.price != null ? t.price / 1000 : sale?.price ?? product?.regular ?? null;
   const revokedAt = t.revocationDate ? new Date(t.revocationDate) : null;
   await sql`
     insert into store.purchases (transaction_id, original_transaction_id, product_id, store_product, purchased_at,
